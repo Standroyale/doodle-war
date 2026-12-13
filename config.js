@@ -11,13 +11,13 @@ window.DW_CONFIG = {
   },
   // Online ranking: finished runs go to the game's own server (the worker folder), and everyone sees the best players.
   rank: {
-    on: false,
-    url: '',              // e.g. 'https://doodle-war-api.<your-name>.workers.dev'
+    on: true,
+    url: 'https://doodle-war-api.doodlewar.workers.dev',
   },
   // Smart drawing reader: Claude looks at each drawing through the game's own server (the worker folder).
   // Off: the game guesses from the shape and reads the move words with a keyword list.
   look: {
     on: false,
-    url: '',              // e.g. 'https://doodle-war-api.<your-name>.workers.dev/look'
+    url: '',              // then 'https://doodle-war-api.doodlewar.workers.dev/look'
   },
 };
