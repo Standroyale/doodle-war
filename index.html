@@ -90,6 +90,7 @@ svg{display:block}
 #foot>*{pointer-events:auto}
 #foot .say{pointer-events:none;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);padding:6px 18px;font-weight:700;max-width:520px}
 .stars{color:#ffb300;font-size:18px;letter-spacing:1px}.stars i{color:var(--line);font-style:normal}.info small{display:block;color:var(--soft);font-size:12.5px;line-height:1.25}
+.tabs.small{margin-top:6px}.tabs.small .tab{font-size:13px;padding:6px 8px}
 .wallet{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.wallet .note{margin:0}.tier:disabled{opacity:.4;cursor:not-allowed}
 .orders{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .orders button{display:flex;align-items:center;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:4px 10px 4px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
@@ -195,8 +196,9 @@ svg{display:block}
 
 <section class="panel" id="end" hidden><h2 id="endT"></h2><p id="endP" style="margin-bottom:10px"></p><img class="shot" id="shot" alt="Your score card"><p class="note" style="text-align:center">Press and hold the picture (or right-click) to save it.</p><div class="row"><button class="btn" id="again">Fight again</button><button class="btn alt" id="endDraw">Change drawings</button><button class="btn alt" id="endBoard">Ranking</button></div></section>
 
-<section class="panel" id="board" hidden><h2>Ranking</h2><p class="note">Your runs on this device. The online ranking comes later.</p>
-  <div class="tabs" style="margin-top:10px"><button class="tab" id="bFair">Fair, no coins</button><button class="tab" id="bOpen">Open, coins count</button></div><ol class="list" id="list"></ol><button class="btn alt" id="boardBack">Back</button></section>
+<section class="panel" id="board" hidden><h2>Ranking</h2>
+  <div class="tabs" style="margin-top:10px"><button class="tab" id="bFair">Fair: smallest army</button><button class="tab" id="bOpen">Open: any army</button></div>
+  <div class="tabs small" id="scopes" hidden><button class="tab" id="sWeek">This week</button><button class="tab" id="sAll">All time</button><button class="tab" id="sMine">This device</button></div><p class="note" id="boardNote"></p><ol class="list" id="list"></ol><button class="btn alt" id="boardBack">Back</button></section>
 
 <div id="oops" hidden><div><h2 style="font-size:40px">The pencil broke</h2><p id="oopsT"></p></div></div>
 <script src="config.js"></script>

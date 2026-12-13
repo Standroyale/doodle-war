@@ -9,10 +9,15 @@ window.DW_CONFIG = {
     rpc: 'https://api.mainnet-beta.solana.com', // a paid RPC (Helius, QuickNode) is more reliable
     tiers: [1, 1000, 10000, 100000], // tokens needed for 9 / 11 / 13 / 15 soldiers
   },
+  // Online ranking: finished runs go to the game's own server (the worker folder), and everyone sees the best players.
+  rank: {
+    on: false,
+    url: '',              // e.g. 'https://doodle-war-api.<your-name>.workers.dev'
+  },
   // Smart drawing reader: Claude looks at each drawing through the game's own server (the worker folder).
   // Off: the game guesses from the shape and reads the move words with a keyword list.
   look: {
     on: false,
-    url: '',              // e.g. 'https://doodle-war-reader.<your-name>.workers.dev'
+    url: '',              // e.g. 'https://doodle-war-api.<your-name>.workers.dev/look'
   },
 };
