@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doodle War</title>
+<meta name="claude:search" content="Doodle War is a browser game. You draw three creatures, the game sees what each one is and gives it its own way of moving and fighting, they puff up into 3D on a giant school notebook, and they fight ten rounds of doodle armies and a boss called The Eraser. Pick upgrades, drag squads, drop a giant pencil. An auto-battler and drawing game demo with pretend coins.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Mali:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#23304f;--blue:#2f6fe4;--red:#e8402a;--yel:#ffe14a;--paper:#fdfdff;--line:#c9dcf5;--soft:#54628a;color-scheme:light;
+  --wob:255px 18px 225px 18px/18px 225px 18px 255px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#ffd9a0}
+body{font:600 16px/1.45 Mali,"Segoe Print","Trebuchet MS",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,h3,.big,.btn,.num{font-family:"Londrina Solid",Impact,"Arial Narrow",sans-serif;font-weight:900;line-height:1;margin:0;letter-spacing:.01em}
+p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+svg{display:block}
+
+.panel{position:fixed;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:7px 8px 0 rgba(35,48,79,.28);padding:22px 24px;z-index:5;left:max(20px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:min(440px,46vw);max-height:calc(100% - 32px);overflow:auto;animation:in .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(-46%) rotate(-1.5deg)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 24px 12px;font-size:27px;background:var(--yel);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:4px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:5px 7px 0 var(--ink)}
+.btn:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--paper);font-size:21px;min-height:46px;padding:6px 18px 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft);font-weight:500}
+
+#title h1{font-size:clamp(64px,10vw,124px);line-height:.82;color:var(--blue);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 6px 0 var(--yel)}
+#title h1 b{display:block;color:var(--red);font-weight:900;margin-left:.35em}
+#title p{font-size:18px;margin:18px 0 20px;max-width:34ch}
+#title .row{margin-bottom:16px}
+
+#draw{width:min(500px,50vw);left:auto;right:20px;padding:16px 18px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:3px solid var(--line);border-radius:var(--wob);font-weight:700}
+.tab img,.tab svg{width:30px;height:30px;object-fit:contain}
+.tabs .tab{padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;line-height:40px;text-align:center}
+.tab[aria-selected=true]{border-color:var(--ink);background:var(--yel)}
+.pad{position:relative;border:3px solid var(--ink);border-radius:14px 10px 16px 9px;background:repeating-linear-gradient(var(--paper) 0 30px,var(--line) 30px 32px);aspect-ratio:1;max-height:min(52vh,460px);margin:0 auto;overflow:hidden;width:min(100%,52vh)}
+.pad:has(~.does~.info:not([hidden])){width:min(100%,45vh)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:30px;color:var(--soft);font-size:17px}
+.hint b{font:900 30px/1.05 "Londrina Solid",Impact,sans-serif;color:var(--blue);display:block;margin-bottom:6px}
+.tools{display:flex;gap:7px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.tool{width:46px;height:46px;border:3px solid var(--line);border-radius:12px 9px 13px 8px;display:grid;place-items:center;background:var(--paper)}
+.tool svg{width:27px;height:27px}
+.tool[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+.tool:disabled{opacity:.35;cursor:default}
+.cols{display:flex;gap:5px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+.col{width:36px;height:36px;border-radius:50%;border:3px solid rgba(35,48,79,.25)}
+.col[aria-pressed=true]{border-color:var(--ink);transform:scale(1.16);box-shadow:0 0 0 3px var(--yel)}
+.look{position:absolute;inset:0;background:rgba(255,225,74,.18);pointer-events:none}
+.look svg{width:38%;position:absolute;left:30%;top:30%;animation:peek 2.4s infinite ease-in-out}
+@keyframes peek{0%,100%{transform:translate(-55%,-40%)}25%{transform:translate(50%,-45%)}50%{transform:translate(45%,50%)}75%{transform:translate(-50%,40%)}}
+.info{margin-top:10px;animation:deal .4s backwards cubic-bezier(.2,1.5,.4,1)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px}
+.who h3{font-size:32px;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who span{font-weight:700;color:var(--soft);grid-row:2;line-height:1.2}.who .btn{grid-row:1/3;grid-column:2;font-size:18px;min-height:44px;padding:4px 14px 6px}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:8px 0 0;font-size:15px;line-height:1.3}.info dt{font-weight:700;color:var(--red)}.info dd{margin:0;font-weight:500}
+.does{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:800;white-space:nowrap}.does span{color:var(--red)}.does input{flex:1;min-width:0;margin:0!important;min-height:42px!important;padding:6px 12px;font-size:16px}
+#draw .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.chip{position:fixed;z-index:4;background:var(--yel);border:3px solid var(--ink);border-radius:var(--wob);padding:4px 16px;font-weight:700;pointer-events:none;transform:translate(-50%,0);white-space:nowrap}
+
+#army h2,#end h2,#board h2{font-size:40px;margin-bottom:8px}
+#army .go{position:sticky;bottom:-22px;background:var(--paper);padding:10px 0 12px;margin:4px 0 -12px}
+#army input[type=text],.does input{width:100%;font:700 18px Mali,sans-serif;color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:48px;margin:4px 0 14px}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0 8px}
+.tier{border:3px solid var(--line);border-radius:13px 9px 14px 8px;padding:8px 2px;text-align:center;min-height:68px;font-size:13px;font-weight:600}
+.tier .num{display:block;font-size:30px}
+.tier[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+.squad{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:2px solid var(--line)}
+.squad img{width:54px;height:54px;object-fit:contain}
+.squad strong{display:block;font-weight:700;line-height:1.2}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border:3px solid var(--ink);border-radius:50%;font:900 26px/1 "Londrina Solid",sans-serif;background:var(--paper)}
+.step .num{font-size:30px;width:36px;text-align:center}
+
+#top{position:fixed;z-index:4;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none;padding:0 12px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:4px 5px 0 rgba(35,48,79,.25);padding:6px 18px;width:min(620px,100%)}
+.score .num{font-size:38px;color:var(--blue)}.score .num+div+.num,.score .num.r{color:var(--red)}
+.score h3{font-size:22px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:12px;border:2px solid var(--ink);border-radius:9px;background:var(--red);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .25s}
+#bossbar{background:#fff}#bossbar i{background:#ff6d97}
+#foot{position:fixed;z-index:4;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 14px;text-align:center}
+#foot>*{pointer-events:auto}
+#foot .say{pointer-events:none;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);padding:6px 18px;font-weight:700;max-width:520px}
+.stars{color:#ffb300;font-size:18px;letter-spacing:1px}.stars i{color:var(--line);font-style:normal}.info small{display:block;color:var(--soft);font-size:12.5px;line-height:1.25}
+.wallet{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.wallet .note{margin:0}.tier:disabled{opacity:.4;cursor:not-allowed}
+.orders{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.orders button{display:flex;align-items:center;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:4px 10px 4px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.orders button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.orders img{width:38px;height:38px;object-fit:contain}
+.orders .o{display:flex;align-items:center;gap:3px;text-align:left;line-height:1.05}
+.orders .o svg{width:22px;height:22px;flex:none}
+.orders small{display:block;font-size:11px;font-weight:700;opacity:.7;max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.orders button.gone{opacity:.35;pointer-events:none}
+@media (max-width:420px){.orders{gap:5px;flex-wrap:nowrap}.orders button{padding:3px 7px 3px 3px;font-size:13px}.orders img{width:30px;height:30px}.orders small{display:none}}
+.strike{position:relative;overflow:hidden;background:#dfe6f5;font-size:23px}
+.strike i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--yel)}
+.strike span{position:relative;display:flex;gap:8px;align-items:center}
+.strike.ready{animation:wig .5s infinite alternate}
+@keyframes wig{from{rotate:-1.2deg}to{rotate:1.2deg}}
+#side{position:fixed;z-index:6;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px}
+#side button{width:46px;height:46px;background:var(--paper);border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:900 20px/1 "Londrina Solid",sans-serif}
+#side svg{width:24px;height:24px}
+
+#up{position:fixed;inset:0;z-index:7;display:grid;place-content:center;gap:18px;padding:16px;background:rgba(35,48,79,.45);text-align:center;justify-items:center;overflow:auto}
+#up h2{font-size:clamp(38px,6vw,64px);color:var(--yel);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#up>p{color:#fff;font-size:18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:16px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:18px 12px 20px 11px;box-shadow:5px 6px 0 var(--ink);padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .12s;animation:deal .4s backwards cubic-bezier(.2,1.5,.4,1)}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+@keyframes deal{from{transform:translateY(80px) rotate(8deg);opacity:0}}
+.card:hover{transform:translateY(-6px) rotate(-1deg);background:#fffbd6}
+.card svg{width:92px;height:92px}
+.card h3{font-size:26px}
+.card p{font-size:15px;line-height:1.35}
+
+#end{width:min(520px,48vw)}
+#end .shot{width:min(100%,330px);display:block;margin:0 auto 12px;border:3px solid var(--ink);border-radius:8px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#end .row{justify-content:center;margin-top:12px}
+.list{list-style:none;margin:8px 0 12px;padding:0}
+.list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px 4px;border-top:2px solid var(--line);align-items:baseline}
+.list li.me{background:var(--yel)}
+.list .num{font-size:22px}
+.list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oops{position:fixed;inset:0;z-index:20;display:grid;place-content:center;padding:30px;background:var(--paper);text-align:center}
+
+@media (max-aspect-ratio:1/1){
+  .panel,#draw,#end{left:10px;right:10px;width:auto;top:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:none;padding:14px 16px;max-height:66vh}
+  @keyframes in{from{opacity:0;transform:translateY(40px)}}
+  #title h1{font-size:min(23vw,120px)}#title h1 b{display:inline;margin-left:.12em}
+  #title p{margin:12px 0 14px;font-size:16px}
+  #draw{max-height:72vh;padding:10px 12px}
+  .pad{width:min(100%,37vh)}.pad:has(~.does~.info:not([hidden])){width:min(100%,27vh)}
+  .tools,.cols{flex-wrap:nowrap}.tool{flex:1 1 0;max-width:46px}.col{flex:0 1 30px;height:auto;aspect-ratio:1}
+  .squad{padding:4px 0}.squad img{width:42px;height:42px}.squad .note{display:none}.squad{grid-template-columns:42px minmax(0,1fr) auto}
+  .tier{min-height:56px;padding:5px 1px;font-size:12px}.tier .num{font-size:26px}#army input[type=text]{margin-bottom:8px;min-height:44px;padding:5px 12px}
+  .tab{min-height:44px;font-size:15px}.tools{margin-top:8px;gap:5px}.tool{height:44px}
+  #draw .foot{margin-top:8px}
+  #end .shot{width:min(62%,230px)}
+  .score{width:calc(100% - 108px);margin-right:auto;padding:4px 12px;gap:8px}.score .num{font-size:30px}.score h3{font-size:17px}
+  .cards{grid-template-columns:minmax(0,380px);gap:10px}
+  .card{display:grid;grid-template-columns:70px minmax(0,1fr);text-align:left;padding:10px 14px;gap:0 12px}
+  .card svg{width:66px;height:66px;grid-row:span 2}.card h3{font-size:23px;align-self:end}.card p{align-self:start;font-size:14px}
+  #army h2,#end h2,#board h2{font-size:32px}
+}
+@media (max-height:620px) and (min-aspect-ratio:1/1){.pad{width:min(100%,44vh)}.panel{padding:12px 16px}#title h1{font-size:15vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="The battlefield"></canvas>
+
+<section class="panel" id="title">
+  <h1>Doodle <b>War</b></h1>
+  <p>Draw anything. It comes alive, moves like the real thing and fights for you.</p>
+  <div class="row"><button class="btn" id="goDraw">Draw your army</button><button class="btn alt" id="goQuick">Quick fight</button><button class="btn alt" id="goBoard">Ranking</button></div>
+  <p class="note">This is a demo. Tokens are pretend, and the enemy armies are samples.</p>
+</section>
+
+<section class="panel" id="draw" hidden>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="pad"><canvas id="pad" width="512" height="512" aria-label="Drawing paper"></canvas><div class="hint" id="hint"></div><div class="look" id="look" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="27" fill="#dff0ff" fill-opacity=".7" stroke="#23304f" stroke-width="8"/><path d="M62 62 88 88" stroke="#e8402a" stroke-width="13" stroke-linecap="round"/></svg></div></div>
+  <label class="does"><span>What does it do?</span><input type="text" id="does" maxlength="60" autocomplete="off" placeholder="throws fireballs, makes tornadoes…"></label>
+  <div class="info" id="info" hidden></div>
+  <div class="tools" id="tools"></div>
+  <div class="cols" id="cols"></div>
+  <div class="foot"><button class="btn alt" id="drawBack">Back</button><button class="btn" id="drawNext">Next</button></div>
+</section>
+<div class="chip" id="chip" hidden></div>
+
+<section class="panel" id="army" hidden>
+  <h2>Your army</h2>
+  <label>Army name<input type="text" id="name" maxlength="18" autocomplete="off"></label>
+  <p id="tierIntro">You need at least 1 token to raise an army. More tokens, more soldiers. (Pretend tokens for now.)</p>
+  <div class="row wallet" id="walletRow" hidden><button class="btn alt" id="wConnect">Connect wallet</button><span class="note" id="wInfo"></span></div>
+  <div class="tiers" id="tiers"></div>
+  <p class="note" id="tierNote"></p>
+  <div id="squads"></div>
+  <p class="note">Shooters are good against flyers, flyers against close fighters, close fighters against shooters.</p>
+  <div class="row go"><button class="btn" id="goWar">Start round 1</button><button class="btn alt" id="armyBack">Back</button></div>
+</section>
+
+<div id="top" hidden><div class="score"><span class="num" id="nMe">0</span><div><h3 id="rName"></h3><div class="bar" id="bar"><i></i></div><div class="bar" id="bossbar" hidden><i></i></div></div><span class="num r" id="nEn">0</span></div></div>
+<div id="side" hidden><button id="speed" aria-label="Change speed">1x</button><button id="mute" aria-label="Sound on or off"></button></div>
+<div id="foot" hidden><div class="say" id="say"></div><button class="btn" id="fight">Fight!</button><button class="btn strike" id="strike" hidden><i></i><span id="strikeT"></span></button></div>
+
+<section id="up" hidden><h2 id="upT"></h2><p id="upP"></p><div class="cards" id="cards"></div></section>
+
+<section class="panel" id="end" hidden><h2 id="endT"></h2><p id="endP" style="margin-bottom:10px"></p><img class="shot" id="shot" alt="Your score card"><p class="note" style="text-align:center">Press and hold the picture (or right-click) to save it.</p><div class="row"><button class="btn" id="again">Fight again</button><button class="btn alt" id="endDraw">Change drawings</button><button class="btn alt" id="endBoard">Ranking</button></div></section>
+
+<section class="panel" id="board" hidden><h2>Ranking</h2><p class="note">Your runs on this device. The online ranking comes later.</p>
+  <div class="tabs" style="margin-top:10px"><button class="tab" id="bFair">Fair, no coins</button><button class="tab" id="bOpen">Open, coins count</button></div><ol class="list" id="list"></ol><button class="btn alt" id="boardBack">Back</button></section>
+
+<div id="oops" hidden><div><h2 style="font-size:40px">The pencil broke</h2><p id="oopsT"></p></div></div>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
