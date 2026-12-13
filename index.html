@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Doodle War</title>
-<meta name="claude:search" content="Doodle War is a browser game. You draw three creatures, the game sees what each one is and gives it its own way of moving and fighting, they puff up into 3D on a giant school notebook, and they fight ten rounds of doodle armies and a boss called The Eraser. Pick upgrades, drag squads, drop a giant pencil. An auto-battler and drawing game demo with pretend coins.">
+<meta name="claude:search" content="Doodle War is a browser game. You draw three creatures, the game sees what each one is and gives it its own way of moving and fighting, they puff up into 3D on a giant school notebook, and they fight ten rounds of doodle armies and a boss called The Eraser. Pick upgrades, drag squads, drop a giant pencil. The memecoin game: hold tokens to raise a bigger army.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Mali:wght@500;600;700&display=swap">
 <style>
@@ -169,7 +169,7 @@ svg{display:block}
   <h1>Doodle <b>War</b></h1>
   <p>Draw anything. It comes alive, moves like the real thing and fights for you.</p>
   <div class="row"><button class="btn" id="goDraw">Draw your army</button><button class="btn alt" id="goQuick">Quick fight</button><button class="btn alt" id="goBoard">Ranking</button></div>
-  <p class="note">This is a demo. Tokens are pretend, and the enemy armies are samples.</p>
+  <p class="note" id="coinNote">The coin is coming soon. Until it launches, you can try every army.</p>
 </section>
 
 <section class="panel" id="draw" hidden>
@@ -186,7 +186,7 @@ svg{display:block}
 <section class="panel" id="army" hidden>
   <h2>Your army</h2>
   <label>Army name<input type="text" id="name" maxlength="18" autocomplete="off"></label>
-  <p id="tierIntro">You need at least 1 token to raise an army. More tokens, more soldiers. (Pretend tokens for now.)</p>
+  <p id="tierIntro">You need at least 1 token to raise an army. More tokens, more soldiers. The coin is coming soon: until then every army is open.</p>
   <div class="row wallet" id="walletRow" hidden><button class="btn alt" id="wConnect">Connect wallet</button><span class="note" id="wInfo"></span></div>
   <div class="tiers" id="tiers"></div>
   <p class="note" id="tierNote"></p>

@@ -4,7 +4,7 @@ Draw three creatures, watch them come alive in 3D on a giant school notebook, an
 
 Play: https://standroyale.github.io/doodle-war/
 
-This is a demo. Tokens are pretend for now, and the enemy armies are samples.
+The memecoin game: hold tokens to raise a bigger army. The coin is coming soon; until it launches every army is open.
 There are no prizes and nothing to win in money.
 
 - `index.html`, `game.js` – the game (built from the private source project).
