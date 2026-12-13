@@ -4,6 +4,7 @@ window.DW_CONFIG = {
   // it never asks for keys or a seed phrase, never signs and never moves anything.
   wallet: {
     on: false,            // turn on only once the coin exists
+    holdersOnly: true,    // only coin holders may fight: while the coin is off, nobody can start a battle
     mint: '',             // the coin's mint address
     symbol: 'tokens',     // shown on the buttons, e.g. 'DOODLE'
     rpc: 'https://api.mainnet-beta.solana.com', // a paid RPC (Helius, QuickNode) is more reliable
